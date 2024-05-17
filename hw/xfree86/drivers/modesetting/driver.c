@@ -1091,6 +1091,11 @@ load_glamor(ScrnInfoPtr pScrn)
     ms->glamor.supports_pixmap_import_export = LoaderSymbolFromModule(mod, "glamor_supports_pixmap_import_export");
     ms->glamor.xv_init = LoaderSymbolFromModule(mod, "glamor_xv_init");
     ms->glamor.egl_get_driver_name = LoaderSymbolFromModule(mod, "glamor_egl_get_driver_name");
+    ms->glamor.pixmap_from_fds = LoaderSymbolFromModule(mod, "pixmap_from_fds");
+    ms->glamor.fds_from_pixmap = LoaderSymbolFromModule(mod, "fds_from_pixmap");
+    ms->glamor.get_formats = LoaderSymbolFromModule(mod, "get_formats");
+    ms->glamor.get_modifiers = LoaderSymbolFromModule(mod, "get_modifiers");
+    ms->glamor.get_drawable_modifiers = LoaderSymbolFromModule(mod, "get_drawable_modifiers");
 
     return TRUE;
 }
@@ -2156,6 +2161,12 @@ ScreenInit(ScreenPtr pScreen, int argc, char **argv)
                        "Failed to initialize the DRI2 extension.\n");
         }
 
+        if (!(ms->drmmode.dri3_enable = ms_dri3_screen_init(pScreen))) {
+            xf86DrvMsg(pScrn->scrnIndex, X_ERROR,
+                       "Failed to initialize the DRI3 extension.\n");
+        }
+
+
         /* enable reverse prime if we are a GPU screen, and accelerated, and not
          * i915, evdi or udl. i915 is happy scanning out from sysmem.
          * evdi and udl are virtual drivers scanning out from sysmem
@@ -2292,7 +2303,6 @@ CloseScreen(ScreenPtr pScreen)
         ms_dri2_close_screen(pScreen);
     }
 #endif
-
     ms_vblank_close_screen(pScreen);
 
     if (ms->damage) {
