@@ -115,6 +115,9 @@ typedef struct _modesettingRec {
 
     drmmode_rec drmmode;
 
+    /* For dri3 */
+    char *render_node;
+
     drmEventContext event_context;
 
     /**
@@ -179,6 +182,16 @@ typedef struct _modesettingRec {
         Bool (*supports_pixmap_import_export)(ScreenPtr);
         XF86VideoAdaptorPtr (*xv_init)(ScreenPtr, int);
         const char *(*egl_get_driver_name)(ScreenPtr);
+        PixmapPtr (*pixmap_from_fds)(ScreenPtr screen, CARD8 num_fds,
+            const int *fds, CARD16 width, CARD16 height, const CARD32 *strides,
+            const CARD32 *offsets, CARD8 depth, CARD8 bpp, uint64_t modifier);
+        int (*fds_from_pixmap)(ScreenPtr screen, PixmapPtr pixmap,
+            int *fds, uint32_t *strides, uint32_t *offsets, uint64_t *modifier);
+        Bool (*get_formats)(ScreenPtr screen, CARD32 *num_formats, CARD32 **formats);
+        Bool (*get_modifiers)(ScreenPtr screen, uint32_t format, uint32_t *num_modifiers,
+            uint64_t **modifiers);
+        Bool (*get_drawable_modifiers)(DrawablePtr draw, uint32_t format,
+            uint32_t *num_modifiers, uint64_t **modifiers);
     } glamor;
 #endif
 } modesettingRec, *modesettingPtr;
@@ -221,6 +234,8 @@ uint64_t ms_kernel_msc_to_crtc_msc(xf86CrtcPtr crtc, uint64_t sequence, Bool is6
 
 Bool ms_dri2_screen_init(ScreenPtr screen);
 void ms_dri2_close_screen(ScreenPtr screen);
+
+Bool ms_dri3_screen_init(ScreenPtr screen);
 
 Bool ms_vblank_screen_init(ScreenPtr screen);
 void ms_vblank_close_screen(ScreenPtr screen);
